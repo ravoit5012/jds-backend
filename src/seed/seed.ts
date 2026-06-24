@@ -54,6 +54,9 @@ function parseJdFile(filePath: string, fileName: string): Record<string, any> {
 
   return {
     fileName,
+    year: 2025,
+    source: 'markdown',
+    profileCode: null,
     organisation: {
       name: org['Name of Company'] ?? '',
       established: org['Date of Establishment'] ?? '',
@@ -118,7 +121,10 @@ async function seed() {
   }
 
   console.log('Connecting to MongoDB...');
-  const conn = await mongoose.connect(uri);
+  const conn = await mongoose.connect(uri, {
+    serverSelectionTimeoutMS: 60000,
+    connectTimeoutMS: 60000,
+  });
   console.log('Connected!');
 
   const db = conn.connection.db;

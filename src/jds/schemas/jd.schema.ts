@@ -75,6 +75,9 @@ export class Jd {
   @Prop({ type: Object }) salaryDetails: SalaryDetails;
   @Prop({ unique: true }) fileName: string;
   @Prop({ default: 0 }) viewCount: number;
+  @Prop({ default: 2025 }) year: number;
+  @Prop({ default: 'markdown' }) source: string;
+  @Prop({ default: null }) profileCode: string;
 }
 
 export const JdSchema = SchemaFactory.createForClass(Jd);

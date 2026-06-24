@@ -15,6 +15,7 @@ export interface JdQuery {
   backlogEligible?: boolean;
   hasTest?: boolean;
   mode?: string;
+  year?: number;
   sortBy?: 'ctc' | 'cgpa' | 'company' | 'newest' | 'popular';
   sortOrder?: 'asc' | 'desc';
   page?: number;
@@ -43,12 +44,13 @@ export class JdsService {
   async findAll(query: JdQuery) {
     const {
       search, orgType, location, department, jobType,
-      minCtc, maxCtc, myCgpa, backlogEligible, hasTest, mode,
+      minCtc, maxCtc, myCgpa, backlogEligible, hasTest, mode, year,
       sortBy = 'newest', sortOrder = 'desc',
       page = 1, limit = 20,
     } = query;
 
     const filter: any = {};
+    if (year) filter.year = year;
 
     if (search) filter.$text = { $search: search };
     if (orgType) filter['organisation.orgType'] = { $regex: orgType, $options: 'i' };
@@ -131,12 +133,14 @@ export class JdsService {
     return jd;
   }
 
-  async getFilters() {
+  async getFilters(year?: number) {
+    const baseFilter = year ? { year } : {};
     const [orgTypes, locations, departments, ctcStats] = await Promise.all([
-      this.jdModel.distinct('organisation.orgType'),
-      this.jdModel.distinct('jobProfile.locations'),
-      this.jdModel.distinct('eligibility.departments'),
+      this.jdModel.distinct('organisation.orgType', baseFilter),
+      this.jdModel.distinct('jobProfile.locations', baseFilter),
+      this.jdModel.distinct('eligibility.departments', baseFilter),
       this.jdModel.aggregate([
+        { $match: baseFilter },
         { $group: { _id: null, min: { $min: '$salaryDetails.ctcValue' }, max: { $max: '$salaryDetails.ctcValue' } } },
       ]),
     ]);
@@ -172,6 +176,30 @@ export class JdsService {
       averageCtc: avgCtc[0]?.avg ?? 0,
       topPayingJds: topPaying,
     };
+  }
+
+  async getYears() {
+    const agg = await this.jdModel.aggregate([
+      {
+        $group: {
+          _id: '$year',
+          count: { $sum: 1 },
+          companies: { $addToSet: '$organisation.name' },
+          avgCtc: {
+            $avg: {
+              $cond: [{ $gt: ['$salaryDetails.ctcValue', 0] }, '$salaryDetails.ctcValue', null],
+            },
+          },
+        },
+      },
+      { $sort: { _id: 1 } },
+    ]);
+    return agg.map(r => ({
+      year: r._id,
+      count: r.count,
+      companies: r.companies.filter(Boolean).length,
+      avgCtc: r.avgCtc ?? 0,
+    }));
   }
 
   async upsertMany(jds: Partial<Jd>[]): Promise<void> {

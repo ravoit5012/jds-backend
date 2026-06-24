@@ -18,8 +18,14 @@ export class JdsController {
       minCtc: query.minCtc ? Number(query.minCtc) : undefined,
       maxCtc: query.maxCtc ? Number(query.maxCtc) : undefined,
       myCgpa: query.myCgpa ? Number(query.myCgpa) : undefined,
+      year: query.year ? Number(query.year) : undefined,
       backlogEligible: query.backlogEligible !== undefined ? query.backlogEligible === (true as any) || query.backlogEligible === ('true' as any) : undefined,
     });
+  }
+
+  @Get('years')
+  getYears() {
+    return this.jdsService.getYears();
   }
 
   @Get('stats')
@@ -28,8 +34,8 @@ export class JdsController {
   }
 
   @Get('filters')
-  getFilters() {
-    return this.jdsService.getFilters();
+  getFilters(@Query('year') year?: string) {
+    return this.jdsService.getFilters(year ? Number(year) : undefined);
   }
 
   @Get(':id')
