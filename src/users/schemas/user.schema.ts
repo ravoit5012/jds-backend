@@ -37,6 +37,12 @@ export class User {
 
   @Prop({ default: [] })
   savedJds!: string[];
+
+  @Prop({ type: [String], default: [] })
+  leetcodeAttempted!: string[];
+
+  @Prop({ type: [String], default: [] })
+  leetcodeSolved!: string[];
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

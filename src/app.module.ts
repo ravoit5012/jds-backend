@@ -5,6 +5,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { JdsModule } from './jds/jds.module';
+import { LeetcodeModule } from './leetcode/leetcode.module';
 import { UsersService } from './users/users.service';
 
 @Module({
@@ -21,6 +22,7 @@ import { UsersService } from './users/users.service';
     AuthModule,
     UsersModule,
     JdsModule,
+    LeetcodeModule,
   ],
 })
 export class AppModule implements OnApplicationBootstrap {
